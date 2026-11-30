@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>WL 고객 앱 설계서</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--ink:#171717;--sub:#57534E;--faint:#8A8580;--line:#E7E5E4;--bg:#FAFAF9;--card:#fff;--gold:#A16207;--goldsoft:#FBF5E8;--golddeep:#7A4A05;--ok:#3F6212;--bad:#B91C1C}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
+a{color:var(--golddeep)}
+.top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;gap:16px;align-items:center;overflow-x:auto;white-space:nowrap}
+.top b{font-size:15px}
+.top a{color:var(--sub);text-decoration:none;font-size:14px}
+.top a:hover{color:var(--ink)}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:32px;line-height:1.25;margin:24px 0 8px;letter-spacing:-.02em}
+h2{font-size:24px;margin:56px 0 8px;letter-spacing:-.01em;scroll-margin-top:64px}
+h3{font-size:18px;margin:28px 0 8px}
+.lead{color:var(--sub);font-size:17px;max-width:760px}
+.note{background:var(--goldsoft);border-radius:12px;padding:12px 16px;color:var(--golddeep);font-size:14.5px;max-width:860px}
+.warn{background:#FDECEC;color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:#fff;border-radius:12px;overflow:hidden}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{background:#F5F5F4;font-weight:700;white-space:nowrap}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.acct{display:inline-block;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--ink);color:#fff;font-size:13px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;margin:16px 0}
+.shots.wide{grid-template-columns:repeat(auto-fill,minmax(420px,1fr))}
+figure{margin:0}
+figure img{display:block;width:100%;border-radius:18px;border:1px solid var(--line);background:#fff;box-shadow:0 1px 2px rgba(23,23,23,.04),0 8px 24px rgba(23,23,23,.06)}
+figcaption{font-size:13.5px;color:var(--sub);margin-top:8px}
+figcaption b{display:block;color:var(--ink);font-size:14.5px}
+.why{border-left:3px solid var(--gold);padding:4px 0 4px 14px;margin:12px 0;max-width:860px}
+.why b{color:var(--golddeep)}
+ul.plain{padding-left:20px;max-width:860px}
+ul.plain li{margin:4px 0}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.box b{display:block;margin-bottom:4px}
+.box small{color:var(--sub);font-size:13px;display:block}
+.box.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.box.dark small{color:#D6D3D1}
+.steps{counter-reset:s;list-style:none;padding:0;max-width:860px}
+.steps li{counter-increment:s;position:relative;padding:10px 0 10px 44px;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+code{background:#F0EFED;padding:1px 6px;border-radius:6px;font-size:.92em}
+footer{color:var(--faint);font-size:13px;margin-top:64px}
+@media (max-width:520px){h1{font-size:26px}.shots.wide{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><b>WL 고객 앱 설계서</b><a href="#map">구조</a><a href="#accounts">계정</a><a href="#a">고객 A</a><a href="#b">고객 B</a><a href="#c">고객 C</a><a href="#staff">직원·관리</a><a href="#why">설계 원칙</a><a href="#security">보안</a><a href="#db">자료 구조</a><a href="#todo">남은 일</a></div></header>
+<main>
+<h1>WL 고객 앱 · 고객 페이지 · 관리자 화면 설계서</h1>
+<p class="lead">2026년 11월 30일 기준으로 만든 것을, 고객 유형별로 무엇이 보이고 왜 그렇게 만들었는지 정리했습니다. 화면은 모두 시험 계정으로 실제 앱(고객 페이지와 같은 코드)에서 찍었습니다.</p>
+<p class="note">시험용 자료입니다. 고객 이름(홍길동, 이서윤, 박지훈)과 가구 금액·그림은 예시이며 실제 고객이 아닙니다. 계정 비밀번호는 이 문서에 적지 않습니다 (실장에게 물어 주세요).</p>
+
+<h2 id="map">1. 한눈에 보는 구조</h2>
+<div class="flow">
+  <div class="box dark"><b>상담도구 (WL-관리, PC)</b><small>설문·취향·평면·규칙으로 설계와 견적을 계산. 현장 화면의 "고객 앱으로 보내기"로 올림</small></div>
+  <div class="box"><b>Supabase (서울)</b><small>표·사진 저장소·로그인. 누가 무엇을 볼지는 DB 접근 규칙(RLS)이 정함</small></div>
+  <div class="box"><b>고객 앱 (안드로이드) = 고객 페이지 (/my/)</b><small>같은 코드. 자기 현장만 보임. 요청·동의·예약만 쓸 수 있음</small></div>
+  <div class="box"><b>관리자 화면 (/admin/)</b><small>직원 계정만. 지급·변경 견적·사후 관리·요청 답변</small></div>
+  <div class="box"><b>직원 휴대폰 (같은 앱)</b><small>직원 계정으로 들어가면 공정마다 사진 찍어 올리기가 보임</small></div>
+</div>
+<div class="why"><b>왜:</b> 상담 때 계산한 것(취향 → 설계 → 자재 → 금액)을 고객이 공사 끝까지 같은 줄로 보게 하려고, 상담도구의 계산을 그대로 올립니다. 손으로 다시 적지 않으니 상담·계약·공사의 말이 어긋나지 않습니다.</div>
+
+<h2 id="accounts">2. 시험 계정과 대상</h2>
+<div class="tw"><table>
+<tr><th>계정</th><th>대상 (가정)</th><th>단계</th><th>보여 주는 범위</th></tr>
+<tr><td><span class="acct">a@wl.test</span></td><td>[예시] 이서윤 · 동탄역 시범 더샵 38평. 부부 둘, 재택, 요리·손님 자주, 고양이. 시크한 쿨 그레이지 + 짙은 우드</td><td>공사 중 (11.16 착공)</td><td>취향 → 설계 → 자재 → 지금 → 앞으로 → 금액(중도금 1차 <b>입금 요청 중</b>) → 변경(동의·거절·제안 세 가지 상태) → 인도 뒤 관리 예정. 요청: 문의·변경 요청과 답변</td></tr>
+<tr><td><span class="acct">b@wl.test</span></td><td>홍길동 · 동탄역 시범 더샵 34평. 자녀 1, 교대 근무. 밝고 따뜻한 화이트 + 짙은 우드</td><td>공사 중 (11.19 착공)</td><td>계약 <b>1억 2천만 원</b>(공정별 금액 + 업체 마진), 자재는 <b>우리가 만든 집</b> 조합, 계약서(샘플), 안방 콘센트 변경 요청 → 답변 → 변경 견적(+5만, 르그랑 블랙) 동의 기다림</td></tr>
+<tr><td><span class="acct">c@wl.test</span></td><td>[예시] 박지훈 · 34평 113A. 자녀 둘, 강아지. 재팬디 밝은 우드</td><td>공사 끝 (8.18 인도)</td><td>지급 4차 모두 입금, <b>인도 뒤 관리</b>(1·3개월 방문 완료, 12개월 예정, 추가 청소 예약 요청), AS(긴급 누수 처리, 랜선은 방문 때 처리, 하나 접수 중), 요청에 <b>가구 스타일링 대화</b>(추천 → 가격 → 진행 → 배송 일정 → 동의)</td></tr>
+<tr><td><span class="acct">test@wl.test</span></td><td>직원 (시험 직원)</td><td>—</td><td>모든 현장. 앱에서 공정 사진 올리기·상태 바꾸기, 관리자 화면 전체</td></tr>
+</table></div>
+
+<h2 id="a">3. 고객 A — 공사 중인 고객에게 계약부터 변경까지</h2>
+<p class="lead">홈 맨 위의 "우리 집 이야기"가 상담에서 계약, 공사, 인도 뒤까지를 8단계 띠로 잇습니다. 지금 단계(공사 중이면 "지금")가 먼저 열리고, 띠를 눌러 단계를 옮깁니다. 한 번에 한 단계 카드만 보여 휴대폰에서 길어지지 않게 했습니다.</p>
+<div class="shots">
+  <figure><img src="shots/a1_홈.jpg" alt="고객 A 홈" loading="lazy"><figcaption><b>홈</b>지금 단계, 공사 기간과 남은 날, 감리자 연락처. 현장 이름을 누르면 감리자에게 전화·문자</figcaption></figure>
+  <figure><img src="shots/a2_취향.jpg" alt="취향" loading="lazy"><figcaption><b>① 취향</b>상담도구가 읽은 취향 문장, 밝기·따뜻함 위치, 공간별 목표와 고른 분위기</figcaption></figure>
+  <figure><img src="shots/a3_설계.jpg" alt="설계" loading="lazy"><figcaption><b>② 설계</b>평면 그림과 이 집에 적용된 설계 결정 (상담도구 규칙 판정 결과 그대로)</figcaption></figure>
+  <figure><img src="shots/a4_자재.jpg" alt="자재" loading="lazy"><figcaption><b>③ 설계에 정한 자재</b>설계 다음에 자재. 취향 축에 가장 가까운 조합을 프로그램이 고름</figcaption></figure>
+  <figure><img src="shots/a5_금액.jpg" alt="금액과 지급" loading="lazy"><figcaption><b>⑥ 금액과 지급</b>공정 단계 기준 4차. 입금 요청이 온 차수는 "지급 전에 확인할 것"이 펼쳐짐</figcaption></figure>
+  <figure><img src="shots/a6_변경.jpg" alt="변경 사항" loading="lazy"><figcaption><b>⑦ 변경</b>동의를 기다리는 것이 맨 위. 동의·반영하지 않기 단추. 동의한 것만 잔금에 반영</figcaption></figure>
+  <figure><img src="shots/a7_요청.jpg" alt="요청" loading="lazy"><figcaption><b>요청 · 문의·변경</b>고양이 화장실 환기, 드레스룸 냄새(변경 견적으로 연결), 와인 냉장고(접수 중)</figcaption></figure>
+</div>
+<div class="why"><b>왜 띠 하나로 잇나:</b> 셀인카페 후기를 보면 고객이 가장 불안한 것은 "지금 어디까지 됐나", "추가금", "잔금 시점"입니다. 상담 때 들은 취향이 어떤 설계와 자재가 됐고, 지금 무엇을 하고, 언제 얼마를 내는지를 한 줄로 보이면 묻지 않아도 됩니다.</div>
+
+<h2 id="b">4. 고객 B — 계약 1억 2천만 원, 우리가 만든 집 자재</h2>
+<p class="lead">상담도구가 같은 상담으로 계약 금액을 1억 2천만 원(부가세 포함)으로 정해 계산했습니다. 공급가를 공정 단가표의 비율로 공정마다 나누고, 업체 마진은 한 줄로 둡니다.</p>
+<div class="shots">
+  <figure><img src="shots/b1_공정별금액.jpg" alt="공정별 금액" loading="lazy"><figcaption><b>공정별 금액</b>철거·샷시·설비 … + 업체 마진(설계·현장 감리·인도 뒤 관리 포함) + 부가세 = 1억 2천만 원</figcaption></figure>
+  <figure><img src="shots/b3_자재_우리집.jpg" alt="우리 집 자재" loading="lazy"><figcaption><b>자재: 우리가 만든 집</b>실장 댁에 쓴 자재를 공간별로 (벽·바닥·문·가구·주방·석재·욕실·수전·타일)</figcaption></figure>
+  <figure><img src="shots/b2_변경_콘센트.jpg" alt="콘센트 변경 견적" loading="lazy"><figcaption><b>변경 견적</b>"2구 추가 5만 원이며 르그랑 블랙으로 반영됩니다. 목공 기간(11.28~12.03) 안에 반영됩니다." + 전기·랜선 안내</figcaption></figure>
+  <figure><img src="shots/b5_요청_콘센트.jpg" alt="콘센트 요청과 답변" loading="lazy"><figcaption><b>요청 → 답변 기록</b>같은 요청에는 같은 답변을 씀. 상태 바뀜과 답변이 시간 순으로 남고 고칠 수 없음</figcaption></figure>
+  <figure><img src="shots/b4_일정.jpg" alt="일정" loading="lazy"><figcaption><b>일정</b>선이 그어진 달력에 공정 막대. 공휴일 빨강. 인도 전 마감 점검·하자 보수·홈스타일링·포트폴리오 촬영·인도까지</figcaption></figure>
+  <figure><img src="shots/b6_계약서.jpg" alt="계약서" loading="lazy"><figcaption><b>공사도급계약서 (샘플)</b>문서 탭. 공정위 표준계약서 구조, 공정 단계별 지급과 확인할 것, 업체 마진 포함 항목, 홈스타일링 별도 비용, 하자 담보와 정기 방문</figcaption></figure>
+</div>
+<div class="why"><b>왜 지급을 공정 단계로:</b> 표준계약서와 소비자 안내 글이 모두 "날짜가 아니라 진척으로, 잔금은 하자 처리 뒤"를 권합니다. 그래서 선금 20 · 중도금 1차 30(설비·전기·단열 끝, 덮기 전) · 2차 35(목공·욕실·타일 끝) · 잔금 15(인도일)로 두고, 차수마다 고객이 받을 증빙을 적었습니다. 비율은 대표 결정 전 초안입니다.</div>
+<div class="why"><b>왜 업체 마진을 한 줄로:</b> 공정별 금액만 보이면 설계·감리·사후 관리는 공짜처럼 보입니다. 세분하지 않되 "설계, 현장 감리비, 공사 관리, 인도 뒤 관리가 포함되어 따로 받지 않는다"를 계약서 제3조에 적었습니다. 마진율은 상담도구의 값과 같습니다.</div>
+
+<h2 id="c">5. 고객 C — 공사가 끝난 고객에게 사후 관리까지</h2>
+<p class="lead">인도 뒤에는 요청 탭이 "사후 서비스"로 먼저 열립니다. 인도 1·3·12개월에 집 전체 청소(6시간)와 점검·수리를 하러 다시 가고, 날짜는 고객이 고릅니다. 요청에는 가구 스타일링 대화도 남아 있습니다.</p>
+<div class="shots">
+  <figure><img src="shots/c1_홈_관리.jpg" alt="인도 뒤 관리" loading="lazy"><figcaption><b>⑧ 인도 뒤 관리</b>지난 방문과 다음 방문. 1·3개월 완료, 12개월 예정</figcaption></figure>
+  <figure><img src="shots/c2_사후서비스.jpg" alt="사후 서비스 홍보 그림" loading="lazy"><figcaption><b>사후 서비스 그림</b>줄자 모양의 세로 줄에 인도일 → 1 → 3 → 12개월. "우리가 쓴 자재를 알고 닦습니다"</figcaption></figure>
+  <figure><img src="shots/c3_방문_예약.jpg" alt="방문 목록" loading="lazy"><figcaption><b>정기 방문</b>끝난 방문에는 방문 결과(청소·고친 것). 다음 방문은 날짜를 골라 예약 요청</figcaption></figure>
+  <figure><img src="shots/c4_추가청소_날짜.jpg" alt="추가 청소 날짜" loading="lazy"><figcaption><b>추가 청소 (6시간 11만 원)</b>하루 단위. 회색 날은 예약을 받지 않음 (지난 날·일요일·공휴일·막아 둔 날)</figcaption></figure>
+  <figure><img src="shots/c5_AS접수.jpg" alt="AS 접수" loading="lazy"><figcaption><b>AS 접수</b>긴급(누수·전기·난방·문)은 바로 출동, 감리자 바로 전화. 다음 방문 때(랜선·문 조정·실리콘)는 다음 정기 방문에 묶임</figcaption></figure>
+  <figure><img src="shots/c6_AS목록.jpg" alt="AS 목록" loading="lazy"><figcaption><b>접수한 AS</b>긴급 누수: 당일 방문·처리. 랜선: 3개월 방문 때 처리. 상부장: 접수 중</figcaption></figure>
+  <figure><img src="shots/c7_가구대화.jpg" alt="가구 추천 대화" loading="lazy"><figcaption><b>가구 스타일링 대화</b>"쇼파와 식탁을 구매할 예정입니다" → 이스턴에디션 추천과 사진(예시 그림)</figcaption></figure>
+  <figure><img src="shots/c8_가구대화_동의.jpg" alt="가구 진행과 동의" loading="lazy"><figcaption><b>가격 → 진행 → 배송 → 동의</b>제휴 20% 안내, 소파는 입주일 +2주(9.1) 제작 후 전달, 식탁·체어는 스타일링 날까지. 고객이 날짜를 박아 동의</figcaption></figure>
+  <figure><img src="shots/c9_계정관리.jpg" alt="계정 관리" loading="lazy"><figcaption><b>계정 관리</b>오른쪽 위 계정 칩. 가입일·마지막 로그인·현장, 비밀번호 바꾸기, 알림 동의, 정책, 로그아웃, 계정 삭제 요청</figcaption></figure>
+</div>
+<div class="why"><b>왜 사후 관리를 넣었나:</b> 인도 뒤 1년이 집이 자리를 잡는 기간이고, 고객이 가장 아쉬워하는 것이 "끝나고 나면 연락이 어렵다"입니다. 정기 방문을 날짜로 약속하고 앱에서 고르게 하면 차별점이 되고, 하자를 작을 때 고칩니다. 청소는 시공한 자재 목록을 알고 그 자재에 맞게 닦는다는 점이 일반 청소업체와 다릅니다.</div>
+<div class="why"><b>왜 AS 를 둘로 나누나:</b> 누수처럼 생활이 멈추는 것과 랜선처럼 기다릴 수 있는 것을 같은 줄에 두면 급한 것이 늦어집니다. 고객이 고르게 하고, 기다릴 수 있는 것은 다음 방문에 자동으로 묶어 출동 횟수를 줄입니다.</div>
+<div class="why"><b>왜 막는 날:</b> 지금은 직원이 손으로 막고, 나중에 대표 일정과 이어 대표 오전 일정이 빈 날만 열 계획입니다. 막힌 날은 서버가 거절하므로 앱을 거치지 않고도 예약할 수 없습니다.</div>
+
+<h2 id="staff">6. 직원: test 계정으로 관리하는 법</h2>
+<h3>6-1. 공정 사진은 어디서 찍고 어떻게 공유되나</h3>
+<ol class="steps">
+  <li>대표·반장이 휴대폰에 같은 고객 앱을 깔고 <b>직원 계정</b>으로 로그인합니다 (시험: test@wl.test). 직원은 모든 현장이 보입니다.</li>
+  <li>현장을 고르고 <b>일정</b> 탭 → 사진을 올릴 <b>공정</b>(예: 목공)을 누릅니다.</li>
+  <li><b>사진 찍어 올리기</b>를 누르면 휴대폰 카메라(또는 앨범)가 열립니다. 설명은 선택. 사진은 긴 변 1600px 로 줄여 올립니다.</li>
+  <li>사진은 Supabase 저장소의 그 현장 폴더(<code>현장/photos/</code>)에 비공개로 저장되고, 그 현장 고객만 열 수 있습니다 (10분짜리 주소로 열림).</li>
+  <li>올리자마자 고객 앱의 <b>홈 "지금" 칸</b>, <b>진행</b> 탭, <b>일정 → 그 공정</b>에 보입니다. 공정 상태(예정·진행 중·끝남)도 같은 화면에서 바꿉니다.</li>
+</ol>
+<div class="shots">
+  <figure><img src="shots/s1_직원_현장고르기.jpg" alt="직원 현장 고르기" loading="lazy"><figcaption><b>직원: 현장 고르기</b>직원 계정은 여러 현장이 보임</figcaption></figure>
+  <figure><img src="shots/s2_직원_일정.jpg" alt="직원 일정" loading="lazy"><figcaption><b>직원: 일정</b>공정을 누르면 사진과 상태</figcaption></figure>
+  <figure><img src="shots/s3_직원_공정사진.jpg" alt="직원 공정 사진" loading="lazy"><figcaption><b>직원: 사진 찍어 올리기</b>상태 바꾸기, 사진 설명, 카메라 단추</figcaption></figure>
+</div>
+
+<h3>6-2. 관리자 화면 (/admin/, PC)</h3>
+<div class="shots wide">
+  <figure><img src="shots/m1_대시보드.jpg" alt="대시보드" loading="lazy"><figcaption><b>대시보드</b>새 설문, 처리할 요청, 현장 수</figcaption></figure>
+  <figure><img src="shots/m2_현장목록.jpg" alt="현장 목록" loading="lazy"><figcaption><b>현장 목록</b>단계·공사 기간·감리자</figcaption></figure>
+  <figure><img src="shots/m3_한눈에지급.jpg" alt="한눈에·지급" loading="lazy"><figcaption><b>한눈에·지급</b>상담도구가 올린 요약, 계약 금액, 지급 차수 "입금 요청 → 입금 확인"</figcaption></figure>
+  <figure><img src="shots/m4_한눈에지급_변경.jpg" alt="변경 견적" loading="lazy"><figcaption><b>변경 견적 제안</b>항목·금액(빼는 것은 −)·이유, 요청과 잇기. 잔금 자동 계산</figcaption></figure>
+  <figure><img src="shots/m5_사후관리.jpg" alt="사후 관리" loading="lazy"><figcaption><b>사후 관리</b>방문 확정·완료와 방문 결과, 이 현장 AS</figcaption></figure>
+  <figure><img src="shots/m6_예약막는날.jpg" alt="예약 막는 날" loading="lazy"><figcaption><b>예약 막는 날</b>모든 현장 공통. 날짜를 막고 "열기"로 풂</figcaption></figure>
+  <figure><img src="shots/m7_요청접수.jpg" alt="요청 접수" loading="lazy"><figcaption><b>요청 접수</b>상태별로. 긴급 AS·고객 답글 옴 표시, 답변에 사진 한 장, 내부 메모</figcaption></figure>
+</div>
+<h3>6-3. 상담도구에서 고객 앱으로 보내기</h3>
+<ol class="steps">
+  <li>WL-관리.exe → 관리 → 현장을 열고 아래 <b>고객 앱으로 보내기</b> 카드로 갑니다 (상담에서 평면을 고른 현장만).</li>
+  <li>공사 시작일, 계약 금액(비우면 상담 계산), 자재(상담에서 고른 것 / 우리가 만든 집 조합)를 정하고 <b>미리 보기</b>.</li>
+  <li>직원 이메일·비밀번호를 넣고 <b>보내기</b>. 비밀번호는 저장하지 않습니다.</li>
+  <li>취향·설계·평면·자재·공정 일정·계약 금액·지급 차수·계약서(바뀌었을 때만 새 판)·1·3·12개월 방문이 올라갑니다. 이미 입금 요청·확인한 차수와 고객 앱에서 고친 일정은 그대로 둡니다.</li>
+  <li>새 현장이면 홈페이지 관리자 → 현장 → 고객 탭에서 고객 이메일을 연결합니다.</li>
+</ol>
+
+<h3>공개 홈</h3>
+<div class="shots wide"><figure><img src="shots/h1_홈_인도뒤관리.jpg" alt="공개 홈 인도 뒤 관리" loading="lazy"><figcaption><b>공개 홈: 인도 뒤 관리</b>일하는 방식 6단계에 넣고, 같은 그림으로 1·3·12개월 방문을 알림</figcaption></figure></div>
+
+<h2 id="why">7. 설계 원칙 (왜 이렇게 만들었나)</h2>
+<ul class="plain">
+  <li><b>보이는 것은 DB 가 정한다.</b> 고객은 자기 현장만, 직원은 전부. 앱에서 거르는 것은 편의일 뿐이고 실제 막는 것은 Supabase 접근 규칙(RLS)입니다. 규칙 시험(<code>고객앱/supabase/규칙_시험.py</code>)이 고객끼리 서로 못 보는지 등을 매번 확인합니다.</li>
+  <li><b>고객이 쓰는 것은 최소로.</b> 고객은 요청·답글·변경 동의·방문 날짜 고르기·추가 청소 요청만 할 수 있고, 금액·상태는 못 고칩니다. 동의와 예약은 서버 함수 안에서 자기 현장인지, 아직 고를 수 있는 상태인지 확인한 뒤 그 칸만 바꿉니다.</li>
+  <li><b>기록은 고치지 않는다.</b> 요청 답변·상태·고객 답글 기록은 아무도 고치거나 지울 수 없습니다. 보낸 문서는 고치지 않고 새 판으로 보냅니다. 언제 무엇을 말했는지 남기려는 것입니다.</li>
+  <li><b>돈은 앱에서 받지 않는다.</b> 입금은 계좌 이체, 앱은 금액·상태·확인할 것만 보여 줍니다. 직원이 "입금 확인"을 누릅니다.</li>
+  <li><b>원가는 올리지 않는다.</b> 실행가 한도·설계 결정별 가산 금액·참고 단가는 올리지 않고, 공정별 금액은 계약 금액을 단가 비율로 나눈 값입니다.</li>
+  <li><b>같은 요청에는 같은 답.</b> 답변 문장을 한곳에 모아 같은 요청이면 같은 답을 씁니다 (예: 전기·랜선 변경은 목공 전까지).</li>
+  <li><b>휴대폰 한 화면.</b> 7~8단계를 길게 나열하지 않고 단계 띠 + 카드 하나, 긴 목록은 3~4개 + 더 보기, 사진은 옆으로 넘기기.</li>
+  <li><b>가전은 고객이 산다.</b> 주 고객(삼성 임직원) 전제에 따라 가전은 견적·자재에서 빼고 자리·전기·배관만 준비합니다.</li>
+</ul>
+
+<h2 id="security">8. 보안</h2>
+<ul class="plain">
+  <li>앱에는 공개용(publishable) 키만 들어 있습니다. 관리 키·DB 비밀번호는 앱·저장소·문서 어디에도 없습니다.</li>
+  <li>모든 표에 접근 규칙(RLS). 저장소의 사진·문서는 비공개이고 그 현장 고객과 직원만 엽니다.</li>
+  <li>앱: 화면 캡처 차단, 암호화하지 않은 연결(http) 차단, 사용자가 깐 인증서 불신, 앱 자료의 구글 백업·기기 옮기기 제외, 웹 디버깅 꺼짐.</li>
+  <li>홈페이지·앱: 콘텐츠 보안 정책(CSP)으로 다른 곳의 스크립트를 막고, 주소가 다른 사이트로 넘어가지 않게(no-referrer), 관리자·고객 페이지는 검색에 안 나오게. 문서 본문은 권한을 뺀 틀 안에 그리고 받는 사람 이메일을 물결무늬로 깝니다.</li>
+  <li>관리자 화면은 30분 동안 쓰지 않으면 로그아웃. 비밀번호를 바꿀 때 지금 비밀번호를 먼저 확인.</li>
+  <li>호스팅에 올릴 때 붙일 응답 머리(다른 사이트 틀 막기, HTTPS 강제 등)는 준비해 두었습니다. Supabase 쪽 가입 막기·비밀번호 규칙은 실장이 대시보드에서 정합니다.</li>
+</ul>
+
+<h2 id="db">9. 자료 구조 (Supabase SQL 001~008)</h2>
+<div class="tw"><table>
+<tr><th>SQL</th><th>무엇</th></tr>
+<tr><td>001</td><td>현장·고객 연결·일정·문서·진행 글과 사진·요청·알림, 사진 저장소와 접근 규칙</td></tr>
+<tr><td>002</td><td>홈페이지 미팅 전 설문, 관리자에서 고객 연결</td></tr>
+<tr><td>003</td><td>공정별 사진 (진행 글을 공정에 잇기)</td></tr>
+<tr><td>004</td><td>감리자 연락처, 요청 처리 기록 (고칠 수 없음)</td></tr>
+<tr><td>005</td><td>한눈에 요약, 지급 차수, 변경 견적과 고객 동의 함수</td></tr>
+<tr><td>006</td><td>인도 뒤 방문(1·3·12개월, 추가 청소), 방문 날짜 고르기 함수, AS 긴급도</td></tr>
+<tr><td>007</td><td>요청 대화의 고객 답글, 답변 사진</td></tr>
+<tr><td>008</td><td>예약 막는 날 (하루 단위, 서버가 거절)</td></tr>
+</table></div>
+
+<h2 id="todo">10. 남은 일</h2>
+<ul class="plain">
+  <li>대표 결정: 지급 비율, 지체상금, 하자 보증 기간, 업체 정식 이름, 계약서 법률 검토, 고객에게 보일 금액 범위.</li>
+  <li>업체명·도메인 → 홈페이지 공개, 개인정보 처리방침·계정 삭제 페이지 주소, 플레이 스토어 등록(개발자 계정, 서명 키).</li>
+  <li>대표 일정과 예약 막는 날 잇기, 실제 푸시 알림(Firebase), 화면을 APK 없이 바꾸는 라이브 업데이트.</li>
+  <li>가구 대화의 금액·그림은 예시 → 실제 견적·제품 사진으로.</li>
+  <li>실제 휴대폰에서 카메라·전화·알림 확인.</li>
+</ul>
+<footer>만든 날 2026-11-30 · 화면은 시험 계정으로 찍음 · 이 페이지는 검색에 나오지 않게 해 두었습니다.</footer>
+</main>
+</body>
+</html>
